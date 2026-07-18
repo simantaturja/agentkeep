@@ -1,5 +1,16 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { runCapture } from '../src/commands/capture.js';
+import { runNote } from '../src/commands/note.js';
+
 const [, , cmd, ...rest] = process.argv;
+
+const AGMEM_DIR = join(process.cwd(), '.agmem');
+
+function readStdin() {
+  try { return readFileSync(0, 'utf8'); } catch { return ''; }
+}
 
 const HELP = `agmem — shared-memory curator
 
@@ -16,6 +27,18 @@ async function main() {
     case undefined:
       process.stdout.write(HELP);
       return;
+    case 'capture': {
+      const { staged } = runCapture({ agmemDir: AGMEM_DIR, stdinJson: readStdin() });
+      if (staged) process.stderr.write('agmem: staged 1 correction\n');
+      return;
+    }
+    case 'note': {
+      const text = rest.join(' ').trim();
+      if (!text) { process.stderr.write('usage: agmem note "<text>"\n'); process.exitCode = 1; return; }
+      runNote({ agmemDir: AGMEM_DIR, text });
+      process.stderr.write('agmem: staged 1 note\n');
+      return;
+    }
     default:
       process.stderr.write(`Unknown command: ${cmd}\n\n${HELP}`);
       process.exitCode = 1;
