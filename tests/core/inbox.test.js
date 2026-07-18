@@ -40,3 +40,10 @@ test('setStatus updates one event and readPending excludes it', () => {
   assert.equal(readEvents(path)[0].status, 'promoted');
   cleanup();
 });
+
+test('appendEvent rejects a malformed event', () => {
+  const { path, cleanup } = tmpInbox();
+  assert.throws(() => appendEvent(path, { text: 'no id or status' }));
+  assert.equal(readEvents(path).length, 0);
+  cleanup();
+});

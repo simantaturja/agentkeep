@@ -1,6 +1,10 @@
 import { existsSync, readFileSync, appendFileSync, writeFileSync } from 'node:fs';
+import { isValidEvent } from './event.js';
 
 export function appendEvent(inboxPath, event) {
+  if (!isValidEvent(event)) {
+    throw new Error('appendEvent: invalid event');
+  }
   appendFileSync(inboxPath, JSON.stringify(event) + '\n');
 }
 
