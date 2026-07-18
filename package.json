@@ -1,0 +1,9 @@
+{
+  "name": "agmem",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "agmem": "bin/agmem.js" },
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "@anthropic-ai/sdk": "^0.40.0" }
+}
