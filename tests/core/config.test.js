@@ -22,3 +22,12 @@ test('loadConfig merges user overrides over defaults', () => {
   assert.deepEqual(cfg.patterns, DEFAULT_PATTERNS); // untouched keys keep defaults
   rmSync(dir, { recursive: true, force: true });
 });
+
+test('loadConfig falls back to defaults when config.json is malformed', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'agmem-'));
+  writeFileSync(join(dir, 'config.json'), '{ not valid json');
+  const cfg = loadConfig(dir);
+  assert.equal(cfg.targetFile, 'AGENTS.md');
+  assert.deepEqual(cfg.patterns, DEFAULT_PATTERNS);
+  rmSync(dir, { recursive: true, force: true });
+});

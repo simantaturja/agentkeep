@@ -13,3 +13,10 @@ export function applyDecisions(agentsContent, decisions) {
     droppedIds: decisions.filter(d => d.decision === 'reject').map(d => d.proposal.eventId),
   };
 }
+
+export function filterValidProposals(proposals, pendingIds) {
+  const valid = [], dropped = [];
+  const idset = new Set(pendingIds);
+  for (const p of proposals) (idset.has(p.eventId) ? valid : dropped).push(p);
+  return { valid, dropped };
+}

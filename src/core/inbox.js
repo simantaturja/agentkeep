@@ -10,10 +10,16 @@ export function appendEvent(inboxPath, event) {
 
 export function readEvents(inboxPath) {
   if (!existsSync(inboxPath)) return [];
-  return readFileSync(inboxPath, 'utf8')
-    .split('\n')
-    .filter(line => line.trim().length > 0)
-    .map(line => JSON.parse(line));
+  const events = [];
+  for (const line of readFileSync(inboxPath, 'utf8').split('\n')) {
+    if (line.trim().length === 0) continue;
+    try {
+      events.push(JSON.parse(line));
+    } catch {
+      console.warn('agmem: skipping corrupt inbox line');
+    }
+  }
+  return events;
 }
 
 export function readPending(inboxPath) {

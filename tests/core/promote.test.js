@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyDecisions } from '../../src/core/promote.js';
+import { applyDecisions, filterValidProposals } from '../../src/core/promote.js';
 
 test('applyDecisions writes approved entries and records ids', () => {
   const decisions = [
@@ -14,4 +14,24 @@ test('applyDecisions writes approved entries and records ids', () => {
   assert.doesNotMatch(content, /noise/);
   assert.deepEqual(promotedIds, ['e1', 'e3']);
   assert.deepEqual(droppedIds, ['e2']);
+});
+
+test('filterValidProposals keeps all when all eventIds are pending', () => {
+  const proposals = [{ eventId: 'e1' }, { eventId: 'e2' }];
+  const { valid, dropped } = filterValidProposals(proposals, ['e1', 'e2']);
+  assert.deepEqual(valid, proposals);
+  assert.deepEqual(dropped, []);
+});
+
+test('filterValidProposals drops proposals with hallucinated eventIds', () => {
+  const proposals = [{ eventId: 'e1' }, { eventId: 'hallucinated' }];
+  const { valid, dropped } = filterValidProposals(proposals, ['e1', 'e2']);
+  assert.deepEqual(valid, [{ eventId: 'e1' }]);
+  assert.deepEqual(dropped, [{ eventId: 'hallucinated' }]);
+});
+
+test('filterValidProposals handles empty proposals', () => {
+  const { valid, dropped } = filterValidProposals([], ['e1']);
+  assert.deepEqual(valid, []);
+  assert.deepEqual(dropped, []);
 });

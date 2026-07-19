@@ -4,6 +4,17 @@ import { DEFAULT_PATTERNS } from '../core/config.js';
 import { mergeHook } from '../adapters/claude-code.js';
 
 export function runInstall({ cwd, binPath }) {
+  const claudeDir = join(cwd, '.claude');
+  const settingsPath = join(claudeDir, 'settings.json');
+  let settings = {};
+  if (existsSync(settingsPath)) {
+    try {
+      settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
+    } catch {
+      throw new Error('.claude/settings.json is not valid JSON — fix it and re-run agmem install');
+    }
+  }
+
   const created = [];
   const agmemDir = join(cwd, '.agmem');
   mkdirSync(agmemDir, { recursive: true });
@@ -27,10 +38,7 @@ export function runInstall({ cwd, binPath }) {
   }
 
   // Merge the capture hook into Claude Code settings.
-  const claudeDir = join(cwd, '.claude');
   mkdirSync(claudeDir, { recursive: true });
-  const settingsPath = join(claudeDir, 'settings.json');
-  const settings = existsSync(settingsPath) ? JSON.parse(readFileSync(settingsPath, 'utf8')) : {};
   const hookCommand = `node ${binPath} capture`;
   writeFileSync(settingsPath, JSON.stringify(mergeHook(settings, hookCommand), null, 2) + '\n');
 

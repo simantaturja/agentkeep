@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { makeEvent } from '../../src/core/event.js';
@@ -45,5 +45,16 @@ test('appendEvent rejects a malformed event', () => {
   const { path, cleanup } = tmpInbox();
   assert.throws(() => appendEvent(path, { text: 'no id or status' }));
   assert.equal(readEvents(path).length, 0);
+  cleanup();
+});
+
+test('readEvents skips a corrupt line and still returns the valid events', () => {
+  const { path, cleanup } = tmpInbox();
+  const a = makeEvent({ agent: 'manual', text: 'first' });
+  const b = makeEvent({ agent: 'manual', text: 'second' });
+  writeFileSync(path, [JSON.stringify(a), '{ this is not valid json', JSON.stringify(b)].join('\n') + '\n');
+  const events = readEvents(path);
+  assert.equal(events.length, 2);
+  assert.deepEqual(events.map(e => e.id), [a.id, b.id]);
   cleanup();
 });

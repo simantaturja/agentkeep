@@ -21,6 +21,14 @@ const DEFAULTS = {
 
 export function loadConfig(agmemDir) {
   const path = join(agmemDir, 'config.json');
-  const user = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+  let user = {};
+  if (existsSync(path)) {
+    try {
+      user = JSON.parse(readFileSync(path, 'utf8'));
+    } catch {
+      process.stderr.write('agmem: .agmem/config.json is not valid JSON, using defaults\n');
+      user = {};
+    }
+  }
   return { ...DEFAULTS, ...user };
 }

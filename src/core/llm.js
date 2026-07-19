@@ -5,6 +5,25 @@ entry contradicts an existing line, set "action":"replace" and put the conflicti
 existing text in "contradicts". Otherwise "action":"add".
 Respond with ONLY JSON: {"proposals":[{"eventId","action","category","text","contradicts"?}]}.`;
 
+function extractJson(text) {
+  let candidate = text.trim();
+  const fenced = candidate.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced) {
+    candidate = fenced[1].trim();
+  } else {
+    const start = candidate.indexOf('{');
+    const end = candidate.lastIndexOf('}');
+    if (start !== -1 && end !== -1 && end > start) {
+      candidate = candidate.slice(start, end + 1);
+    }
+  }
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    throw new Error('proposeDiff: model returned unparseable output');
+  }
+}
+
 export async function proposeDiff({ client, model, pendingEvents, agentsContent }) {
   if (!pendingEvents || pendingEvents.length === 0) return { proposals: [] };
 
@@ -22,6 +41,6 @@ export async function proposeDiff({ client, model, pendingEvents, agentsContent 
   });
 
   const text = res.content.map(c => c.text || '').join('');
-  const parsed = JSON.parse(text);
+  const parsed = extractJson(text);
   return { proposals: Array.isArray(parsed.proposals) ? parsed.proposals : [] };
 }

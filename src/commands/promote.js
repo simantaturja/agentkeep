@@ -6,7 +6,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { loadConfig } from '../core/config.js';
 import { readPending, setStatus } from '../core/inbox.js';
 import { proposeDiff } from '../core/llm.js';
-import { applyDecisions } from '../core/promote.js';
+import { applyDecisions, filterValidProposals } from '../core/promote.js';
 
 // Interactive review loop. Kept thin; the testable logic lives in core/promote.js.
 export async function runPromote({ agmemDir, cwd }) {
@@ -22,9 +22,16 @@ export async function runPromote({ agmemDir, cwd }) {
   const { proposals } = await proposeDiff({ client, model: cfg.model, pendingEvents: pending, agentsContent });
   if (proposals.length === 0) { stdout.write('agmem: no proposals.\n'); return; }
 
+  const pendingIds = pending.map(e => e.id);
+  const { valid, dropped } = filterValidProposals(proposals, pendingIds);
+  if (dropped.length > 0) {
+    process.stderr.write(`agmem: ignored ${dropped.length} proposal(s) with unknown event ids\n`);
+  }
+  if (valid.length === 0) { stdout.write('agmem: no proposals.\n'); return; }
+
   const rl = createInterface({ input: stdin, output: stdout });
   const decisions = [];
-  for (const p of proposals) {
+  for (const p of valid) {
     stdout.write(`\n[${p.action}] ## ${p.category}\n  ${p.text}\n`);
     if (p.contradicts) stdout.write(`  contradicts: ${p.contradicts}\n`);
     const ans = (await rl.question('  approve / edit / reject? [a/e/r] ')).trim().toLowerCase();
