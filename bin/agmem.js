@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runCapture } from '../src/commands/capture.js';
 import { runNote } from '../src/commands/note.js';
 import { runPromote } from '../src/commands/promote.js';
+import { runInstall } from '../src/commands/install.js';
 
 const [, , cmd, ...rest] = process.argv;
 
+const BIN_PATH = fileURLToPath(import.meta.url);
 const AGMEM_DIR = join(process.cwd(), '.agmem');
 
 function readStdin() {
@@ -28,6 +31,12 @@ async function main() {
     case undefined:
       process.stdout.write(HELP);
       return;
+    case 'install': {
+      const { created } = runInstall({ cwd: process.cwd(), binPath: BIN_PATH });
+      process.stdout.write(`agmem: installed. created ${created.length} file(s). Capture hook wired into .claude/settings.json.\n`);
+      process.stdout.write('Open /hooks in Claude Code once (or restart) to load the hook.\n');
+      return;
+    }
     case 'capture': {
       const { staged } = runCapture({ agmemDir: AGMEM_DIR, stdinJson: readStdin() });
       if (staged) process.stderr.write('agmem: staged 1 correction\n');
