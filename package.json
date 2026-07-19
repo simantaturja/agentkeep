@@ -1,8 +1,38 @@
 {
   "name": "agentkeep",
   "version": "0.1.0",
+  "description": "Curate the shared, committed AGENTS.md your AI coding agents actually read — capture mid-session corrections into a private inbox, then promote them with a human approval gate.",
   "type": "module",
   "bin": { "agentkeep": "bin/agentkeep.js" },
+  "files": [
+    "bin/",
+    "src/",
+    ".claude/",
+    "README.md",
+    "LICENSE"
+  ],
   "engines": { "node": ">=18" },
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "node --test",
+    "test:watch": "node --test --watch",
+    "start": "node bin/agentkeep.js"
+  },
+  "keywords": [
+    "agents",
+    "agents-md",
+    "ai",
+    "claude",
+    "claude-code",
+    "memory",
+    "cli",
+    "coding-agent"
+  ],
+  "author": "Simanta Deb Turja <simantaturja@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simantaturja/agentkeep.git"
+  },
+  "bugs": { "url": "https://github.com/simantaturja/agentkeep/issues" },
+  "homepage": "https://github.com/simantaturja/agentkeep#readme"
 }
