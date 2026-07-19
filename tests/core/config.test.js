@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { loadConfig, DEFAULT_PATTERNS } from '../../src/core/config.js';
 
 test('loadConfig returns defaults when no file present', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'agmem-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agentkeep-'));
   const cfg = loadConfig(dir);
   assert.equal(cfg.targetFile, 'AGENTS.md');
   assert.deepEqual(cfg.patterns, DEFAULT_PATTERNS);
@@ -15,7 +15,7 @@ test('loadConfig returns defaults when no file present', () => {
 });
 
 test('loadConfig merges user overrides over defaults', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'agmem-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agentkeep-'));
   writeFileSync(join(dir, 'config.json'), JSON.stringify({ targetFile: 'CLAUDE.md' }));
   const cfg = loadConfig(dir);
   assert.equal(cfg.targetFile, 'CLAUDE.md');
@@ -24,7 +24,7 @@ test('loadConfig merges user overrides over defaults', () => {
 });
 
 test('loadConfig falls back to defaults when config.json is malformed', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'agmem-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agentkeep-'));
   writeFileSync(join(dir, 'config.json'), '{ not valid json');
   const cfg = loadConfig(dir);
   assert.equal(cfg.targetFile, 'AGENTS.md');

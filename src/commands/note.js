@@ -2,8 +2,8 @@ import { join } from 'node:path';
 import { makeEvent } from '../core/event.js';
 import { appendEvent } from '../core/inbox.js';
 
-export function runNote({ agmemDir, text }) {
+export function runNote({ agentkeepDir, text }) {
   const event = makeEvent({ agent: 'manual', text: text.trim() });
-  appendEvent(join(agmemDir, 'inbox.jsonl'), event);
+  appendEvent(join(agentkeepDir, 'inbox.jsonl'), event);
   return { staged: true };
 }

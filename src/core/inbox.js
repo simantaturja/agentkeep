@@ -16,7 +16,7 @@ export function readEvents(inboxPath) {
     try {
       events.push(JSON.parse(line));
     } catch {
-      console.warn('agmem: skipping corrupt inbox line');
+      console.warn('agentkeep: skipping corrupt inbox line');
     }
   }
   return events;

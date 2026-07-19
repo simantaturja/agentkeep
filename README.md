@@ -1,22 +1,22 @@
-# agmem
+# agentkeep
 
 Curate the shared, committed `AGENTS.md` your AI coding agents actually read.
 
-`agmem` captures the corrections you give an agent mid-session ("use pnpm not npm",
+`agentkeep` captures the corrections you give an agent mid-session ("use pnpm not npm",
 "never force-push") into a private inbox, then — with a human approval gate — promotes
 them into `AGENTS.md`. Unlike built-in auto-memory (which writes to a separate private
-store), `agmem` targets the shared, git-tracked, agent-agnostic file every agent honors
+store), `agentkeep` targets the shared, git-tracked, agent-agnostic file every agent honors
 and your teammates read.
 
 **How it works**
 
 ```
 you correct the agent
-  → UserPromptSubmit hook → regex match → staged in .agmem/inbox.jsonl   [free, no LLM]
+  → UserPromptSubmit hook → regex match → staged in .agentkeep/inbox.jsonl   [free, no LLM]
   ... corrections accumulate ...
 
 whenever you want:
-  agmem promote
+  agentkeep promote
   → LLM proposes a categorized diff to AGENTS.md (dedup + contradiction flags)
   → you approve / edit / reject each item
   → written to AGENTS.md                                                  [one batched LLM call]
@@ -40,14 +40,14 @@ Capture is cheap, frequent, and never calls an LLM. All LLM cost lives in the on
 **1. Clone and link the CLI globally**
 
 ```bash
-git clone <this-repo-url> agmem
-cd agmem
+git clone <this-repo-url> agentkeep
+cd agentkeep
 npm install
-npm link          # puts `agmem` on your PATH
+npm link          # puts `agentkeep` on your PATH
 ```
 
-`npm link` symlinks the `agmem` binary so you can run it from any project. To remove it
-later: `npm unlink -g agmem`.
+`npm link` symlinks the `agentkeep` binary so you can run it from any project. To remove it
+later: `npm unlink -g agentkeep`.
 
 **2. Install it into a project you want curated**
 
@@ -55,27 +55,27 @@ From the root of the repo whose `AGENTS.md` you want to grow:
 
 ```bash
 cd /path/to/your/project
-agmem install
+agentkeep install
 ```
 
 This:
-- creates `.agmem/config.json` and an empty `.agmem/inbox.jsonl`
-- git-ignores `.agmem/inbox.jsonl` (private staging, never committed)
+- creates `.agentkeep/config.json` and an empty `.agentkeep/inbox.jsonl`
+- git-ignores `.agentkeep/inbox.jsonl` (private staging, never committed)
 - wires a Claude Code `UserPromptSubmit` hook into `.claude/settings.json`
 
 **3. Activate the hook in Claude Code**
 
-Claude Code loads hooks at startup. After `agmem install`, open `/hooks` once (or restart
+Claude Code loads hooks at startup. After `agentkeep install`, open `/hooks` once (or restart
 Claude Code) so the capture hook takes effect.
 
-> Once published, steps 1–2 collapse to `npx agmem install`.
+> Once published, steps 1–2 collapse to `npx agentkeep install`.
 
 ## Usage
 
 ```bash
-agmem install            # wire the capture hook + scaffold .agmem/ (run once per project)
-agmem note "<text>"      # manually stage a correction the regex might miss
-agmem promote            # LLM-propose a diff to AGENTS.md, review, apply
+agentkeep install            # wire the capture hook + scaffold .agentkeep/ (run once per project)
+agentkeep note "<text>"      # manually stage a correction the regex might miss
+agentkeep promote            # LLM-propose a diff to AGENTS.md, review, apply
 ```
 
 `capture` runs automatically via the hook — you don't invoke it by hand.
@@ -83,7 +83,7 @@ agmem promote            # LLM-propose a diff to AGENTS.md, review, apply
 ### Promoting
 
 ```bash
-agmem promote
+agentkeep promote
 ```
 
 `promote` shells out to the `claude` CLI in headless mode, so it uses your existing
@@ -91,7 +91,7 @@ Claude Code login (Pro/Max/Team/Enterprise subscription) — no API key, no mete
 billing. Just make sure you're logged in (`/login` in Claude Code).
 
 > **Note:** in headless mode the `claude` CLI silently prefers `ANTHROPIC_API_KEY` over
-> your subscription when that variable is set. `agmem` strips it from the subprocess
+> your subscription when that variable is set. `agentkeep` strips it from the subprocess
 > environment so `promote` always runs on your subscription.
 
 For each proposed entry you'll be prompted `approve / edit / reject? [a/e/r]`. Approved
@@ -100,7 +100,7 @@ items are marked done.
 
 ## Configuration
 
-`.agmem/config.json` (created by `install`):
+`.agentkeep/config.json` (created by `install`):
 
 ```json
 {

@@ -19,14 +19,14 @@ const DEFAULTS = {
   model: 'sonnet',
 };
 
-export function loadConfig(agmemDir) {
-  const path = join(agmemDir, 'config.json');
+export function loadConfig(agentkeepDir) {
+  const path = join(agentkeepDir, 'config.json');
   let user = {};
   if (existsSync(path)) {
     try {
       user = JSON.parse(readFileSync(path, 'utf8'));
     } catch {
-      process.stderr.write('agmem: .agmem/config.json is not valid JSON, using defaults\n');
+      process.stderr.write('agentkeep: .agentkeep/config.json is not valid JSON, using defaults\n');
       user = {};
     }
   }

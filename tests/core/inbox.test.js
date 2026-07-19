@@ -7,7 +7,7 @@ import { makeEvent } from '../../src/core/event.js';
 import { appendEvent, readEvents, readPending, setStatus } from '../../src/core/inbox.js';
 
 function tmpInbox() {
-  const dir = mkdtempSync(join(tmpdir(), 'agmem-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agentkeep-'));
   return { path: join(dir, 'inbox.jsonl'), cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
 

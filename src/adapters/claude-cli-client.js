@@ -25,20 +25,20 @@ export function claudeCliClient() {
 
         if (res.error) {
           if (res.error.code === 'ENOENT') {
-            throw new Error('agmem promote: `claude` CLI not found on PATH — install Claude Code and run /login');
+            throw new Error('agentkeep promote: `claude` CLI not found on PATH — install Claude Code and run /login');
           }
           throw res.error;
         }
         if (res.status !== 0) {
           const reason = (res.stderr || res.stdout || '').trim();
-          throw new Error(`agmem promote: claude CLI failed (exit ${res.status}): ${reason}`);
+          throw new Error(`agentkeep promote: claude CLI failed (exit ${res.status}): ${reason}`);
         }
 
         let parsed;
         try {
           parsed = JSON.parse(res.stdout);
         } catch {
-          throw new Error('agmem promote: could not parse claude CLI output');
+          throw new Error('agentkeep promote: could not parse claude CLI output');
         }
         return { content: [{ type: 'text', text: parsed.result ?? '' }] };
       },

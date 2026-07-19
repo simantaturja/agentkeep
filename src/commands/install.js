@@ -11,27 +11,27 @@ export function runInstall({ cwd, binPath }) {
     try {
       settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
     } catch {
-      throw new Error('.claude/settings.json is not valid JSON — fix it and re-run agmem install');
+      throw new Error('.claude/settings.json is not valid JSON — fix it and re-run agentkeep install');
     }
   }
 
   const created = [];
-  const agmemDir = join(cwd, '.agmem');
-  mkdirSync(agmemDir, { recursive: true });
+  const agentkeepDir = join(cwd, '.agentkeep');
+  mkdirSync(agentkeepDir, { recursive: true });
 
-  const configPath = join(agmemDir, 'config.json');
+  const configPath = join(agentkeepDir, 'config.json');
   if (!existsSync(configPath)) {
     writeFileSync(configPath, JSON.stringify(
       { targetFile: 'AGENTS.md', patterns: DEFAULT_PATTERNS, model: 'sonnet' }, null, 2) + '\n');
     created.push(configPath);
   }
 
-  const inboxPath = join(agmemDir, 'inbox.jsonl');
+  const inboxPath = join(agentkeepDir, 'inbox.jsonl');
   if (!existsSync(inboxPath)) { writeFileSync(inboxPath, ''); created.push(inboxPath); }
 
   // git-ignore the private inbox.
   const giPath = join(cwd, '.gitignore');
-  const giLine = '.agmem/inbox.jsonl';
+  const giLine = '.agentkeep/inbox.jsonl';
   const gi = existsSync(giPath) ? readFileSync(giPath, 'utf8') : '';
   if (!gi.split('\n').some(l => l.trim() === giLine)) {
     appendFileSync(giPath, (gi.endsWith('\n') || gi === '' ? '' : '\n') + giLine + '\n');

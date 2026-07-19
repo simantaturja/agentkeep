@@ -7,9 +7,9 @@ import { runNote } from '../../src/commands/note.js';
 import { readEvents } from '../../src/core/inbox.js';
 
 test('runNote stages a manual correction', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'agmem-'));
+  const dir = mkdtempSync(join(tmpdir(), 'agentkeep-'));
   writeFileSync(join(dir, 'config.json'), JSON.stringify({}));
-  const res = runNote({ agmemDir: dir, text: 'deploy only from main' });
+  const res = runNote({ agentkeepDir: dir, text: 'deploy only from main' });
   assert.equal(res.staged, true);
   const events = readEvents(join(dir, 'inbox.jsonl'));
   assert.equal(events[0].agent, 'manual');
