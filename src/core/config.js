@@ -16,7 +16,7 @@ export const DEFAULT_PATTERNS = [
 const DEFAULTS = {
   targetFile: 'AGENTS.md',
   patterns: DEFAULT_PATTERNS,
-  model: 'claude-sonnet-5',
+  model: 'sonnet',
 };
 
 export function loadConfig(agmemDir) {

@@ -22,7 +22,7 @@ export function runInstall({ cwd, binPath }) {
   const configPath = join(agmemDir, 'config.json');
   if (!existsSync(configPath)) {
     writeFileSync(configPath, JSON.stringify(
-      { targetFile: 'AGENTS.md', patterns: DEFAULT_PATTERNS, model: 'claude-sonnet-5' }, null, 2) + '\n');
+      { targetFile: 'AGENTS.md', patterns: DEFAULT_PATTERNS, model: 'sonnet' }, null, 2) + '\n');
     created.push(configPath);
   }
 

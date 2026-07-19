@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
-import Anthropic from '@anthropic-ai/sdk';
+import { claudeCliClient } from '../adapters/claude-cli-client.js';
 import { loadConfig } from '../core/config.js';
 import { readPending, setStatus } from '../core/inbox.js';
 import { proposeDiff } from '../core/llm.js';
@@ -18,7 +18,7 @@ export async function runPromote({ agmemDir, cwd }) {
   const targetPath = resolve(cwd, cfg.targetFile);
   const agentsContent = existsSync(targetPath) ? readFileSync(targetPath, 'utf8') : '';
 
-  const client = new Anthropic();
+  const client = claudeCliClient();
   const { proposals } = await proposeDiff({ client, model: cfg.model, pendingEvents: pending, agentsContent });
   if (proposals.length === 0) { stdout.write('agmem: no proposals.\n'); return; }
 

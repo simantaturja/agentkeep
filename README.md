@@ -28,8 +28,10 @@ Capture is cheap, frequent, and never calls an LLM. All LLM cost lives in the on
 ## Requirements
 
 - Node.js ≥ 18
-- An Anthropic API key (only for `agmem promote`), set as `ANTHROPIC_API_KEY`
-- Claude Code (v1 captures via its `UserPromptSubmit` hook)
+- Claude Code, logged in (`/login`). Capture uses its `UserPromptSubmit` hook;
+  `promote` runs on your existing Claude subscription via the `claude` CLI — **no
+  `ANTHROPIC_API_KEY` needed**.
+- Zero runtime npm dependencies.
 
 ## Installation
 
@@ -81,9 +83,16 @@ agmem promote            # LLM-propose a diff to AGENTS.md, review, apply
 ### Promoting
 
 ```bash
-export ANTHROPIC_API_KEY=sk-...
 agmem promote
 ```
+
+`promote` shells out to the `claude` CLI in headless mode, so it uses your existing
+Claude Code login (Pro/Max/Team/Enterprise subscription) — no API key, no metered
+billing. Just make sure you're logged in (`/login` in Claude Code).
+
+> **Note:** in headless mode the `claude` CLI silently prefers `ANTHROPIC_API_KEY` over
+> your subscription when that variable is set. `agmem` strips it from the subprocess
+> environment so `promote` always runs on your subscription.
 
 For each proposed entry you'll be prompted `approve / edit / reject? [a/e/r]`. Approved
 entries are written under `## <category>` headings in `AGENTS.md`; the corresponding inbox
@@ -97,14 +106,15 @@ items are marked done.
 {
   "targetFile": "AGENTS.md",
   "patterns": ["always", "never", "from now on", "use X not Y", "..."],
-  "model": "claude-sonnet-5"
+  "model": "sonnet"
 }
 ```
 
 - `targetFile` — the file to curate (set to `CLAUDE.md` if you prefer)
 - `patterns` — regex source strings; a prompt matching any (case-insensitive) is staged.
   Broad by design — noise is filtered at `promote` time.
-- `model` — the Anthropic model used for `promote`
+- `model` — passed to `claude --model` for `promote` (alias like `sonnet`/`opus`/`haiku`,
+  or a full model id)
 
 ## What's in v1
 
