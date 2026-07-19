@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runCapture } from '../src/commands/capture.js';
 import { runNote } from '../src/commands/note.js';
+import { runPromote } from '../src/commands/promote.js';
 
 const [, , cmd, ...rest] = process.argv;
 
@@ -39,6 +40,9 @@ async function main() {
       process.stderr.write('agmem: staged 1 note\n');
       return;
     }
+    case 'promote':
+      await runPromote({ agmemDir: AGMEM_DIR, cwd: process.cwd() });
+      return;
     default:
       process.stderr.write(`Unknown command: ${cmd}\n\n${HELP}`);
       process.exitCode = 1;
