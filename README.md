@@ -1,0 +1,125 @@
+# agmem
+
+Curate the shared, committed `AGENTS.md` your AI coding agents actually read.
+
+`agmem` captures the corrections you give an agent mid-session ("use pnpm not npm",
+"never force-push") into a private inbox, then — with a human approval gate — promotes
+them into `AGENTS.md`. Unlike built-in auto-memory (which writes to a separate private
+store), `agmem` targets the shared, git-tracked, agent-agnostic file every agent honors
+and your teammates read.
+
+**How it works**
+
+```
+you correct the agent
+  → UserPromptSubmit hook → regex match → staged in .agmem/inbox.jsonl   [free, no LLM]
+  ... corrections accumulate ...
+
+whenever you want:
+  agmem promote
+  → LLM proposes a categorized diff to AGENTS.md (dedup + contradiction flags)
+  → you approve / edit / reject each item
+  → written to AGENTS.md                                                  [one batched LLM call]
+```
+
+Capture is cheap, frequent, and never calls an LLM. All LLM cost lives in the on-demand
+`promote` step. Nothing is written to `AGENTS.md` without your per-item approval.
+
+## Requirements
+
+- Node.js ≥ 18
+- An Anthropic API key (only for `agmem promote`), set as `ANTHROPIC_API_KEY`
+- Claude Code (v1 captures via its `UserPromptSubmit` hook)
+
+## Installation
+
+> Not published to npm yet. Install from source.
+
+**1. Clone and link the CLI globally**
+
+```bash
+git clone <this-repo-url> agmem
+cd agmem
+npm install
+npm link          # puts `agmem` on your PATH
+```
+
+`npm link` symlinks the `agmem` binary so you can run it from any project. To remove it
+later: `npm unlink -g agmem`.
+
+**2. Install it into a project you want curated**
+
+From the root of the repo whose `AGENTS.md` you want to grow:
+
+```bash
+cd /path/to/your/project
+agmem install
+```
+
+This:
+- creates `.agmem/config.json` and an empty `.agmem/inbox.jsonl`
+- git-ignores `.agmem/inbox.jsonl` (private staging, never committed)
+- wires a Claude Code `UserPromptSubmit` hook into `.claude/settings.json`
+
+**3. Activate the hook in Claude Code**
+
+Claude Code loads hooks at startup. After `agmem install`, open `/hooks` once (or restart
+Claude Code) so the capture hook takes effect.
+
+> Once published, steps 1–2 collapse to `npx agmem install`.
+
+## Usage
+
+```bash
+agmem install            # wire the capture hook + scaffold .agmem/ (run once per project)
+agmem note "<text>"      # manually stage a correction the regex might miss
+agmem promote            # LLM-propose a diff to AGENTS.md, review, apply
+```
+
+`capture` runs automatically via the hook — you don't invoke it by hand.
+
+### Promoting
+
+```bash
+export ANTHROPIC_API_KEY=sk-...
+agmem promote
+```
+
+For each proposed entry you'll be prompted `approve / edit / reject? [a/e/r]`. Approved
+entries are written under `## <category>` headings in `AGENTS.md`; the corresponding inbox
+items are marked done.
+
+## Configuration
+
+`.agmem/config.json` (created by `install`):
+
+```json
+{
+  "targetFile": "AGENTS.md",
+  "patterns": ["always", "never", "from now on", "use X not Y", "..."],
+  "model": "claude-sonnet-5"
+}
+```
+
+- `targetFile` — the file to curate (set to `CLAUDE.md` if you prefer)
+- `patterns` — regex source strings; a prompt matching any (case-insensitive) is staged.
+  Broad by design — noise is filtered at `promote` time.
+- `model` — the Anthropic model used for `promote`
+
+## What's in v1
+
+Claude Code adapter, regex capture → inbox, LLM-assisted human-gated promote.
+
+**Not yet (v2):** Gemini/Codex/Cursor adapters · proactive stale-entry pruning · web UI ·
+cross-machine sync.
+
+## Development
+
+```bash
+npm test          # node --test, no test-framework dependency
+```
+
+Architecture: an agent-neutral core (`src/core/`: event, inbox, config, capture, LLM
+proposal, AGENTS.md writer) plus a thin per-agent adapter (`src/adapters/`) and command
+layer (`src/commands/`). The capture path is deliberately SDK-free so it stays fast on
+every prompt.
